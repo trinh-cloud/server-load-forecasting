@@ -1,0 +1,29 @@
+% Phân tích lỗi dự báo: Lệch pha và suy giảm độ chính xác theo horizon
+\begin{frame}{Error analysis: Lệch pha và suy giảm theo horizon}
+\footnotesize
+\begin{columns}[T]
+\begin{column}{0.54\textwidth}
+\textbf{1) Phase shift:}
+\begin{itemize}
+    \item Ở mức dự báo $h=8$, một số phương pháp baseline (đặc biệt Naive-1) có xu hướng dự báo đỉnh tải \alert{chậm hơn so với thực tế}.
+    \item Điều này phản ánh độ trễ của mô hình: ngay cả khi traffic thực tế đã tăng nhanh, giá trị dự báo vẫn phản ứng muộn.
+    \item Hệ quả đối với autoscaling: nguy cơ \alert{thiếu hụt tài nguyên ngắn hạn} trước khi hệ thống kịp mở rộng.
+\end{itemize}
+\vspace{0.25em}
+\textbf{2) Degradation theo horizon:}
+\begin{itemize}
+    \item Độ suy giảm được đo qua mức tăng sai số tuyệt đối trung bình (MAE) khi tăng horizon dự báo từ $h=1$ lên $h=8$.
+    \item MAE của iTransformer tăng ít hơn so với các baseline, cho thấy mô hình này \alert{ổn định (robust)} hơn khi phải dự báo xa.
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{05c_degradation_total_requests_mae.png}
+\vspace{0.06cm}
+{\tiny MAE theo horizon $h$ (\texttt{total\_requests})}
+\vspace{0.12cm}
+\includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{05c_peak_zoom_total_requests_h8.png}
+\vspace{0.06cm}
+{\tiny Zoom đỉnh tại $h=8$: minh họa hiện tượng lệch pha trong dự báo.}
+\end{column}
+\end{columns}
+\end{frame}

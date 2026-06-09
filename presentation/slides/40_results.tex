@@ -1,0 +1,63 @@
+% Kết quả thực nghiệm: leaderboard h=8 và phân tích ablation
+\begin{frame}
+\frametitle{Kết quả thực nghiệm: Leaderboard $h=8$ bước}
+\begin{columns}[T]
+\begin{column}{0.44\textwidth}
+\vspace{-0.15cm}
+\begin{center}
+{\tiny\textit{Bảng: So sánh Naive-96, XGBoost, iTransformer tại $h=8$ (2 giờ).}\\[0.12em]
+\begingroup
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\linewidth}{!}{\TableHEightSelected}%
+\endgroup
+}%
+\end{center}
+\end{column}
+\begin{column}{0.54\textwidth}
+\vspace{-0.08cm}
+\footnotesize
+\textbf{Bối cảnh kiểm thử autoscaling:} Dự báo với horizon $h=8$ (2 giờ) hỗ trợ hệ thống chủ động lên kế hoạch mở rộng tài nguyên, tăng khả năng đáp ứng trước các biến động tải.
+
+\begin{itemize}\itemsep1pt
+    \item \textbf{XGBoost} đạt \alert{MAE thấp nhất} trên cả ba chỉ số, cho thấy khả năng giảm sai số tuyệt đối trung bình tối ưu.
+    \item \textbf{iTransformer} đạt \alert{RMSE thấp nhất} trên tất cả chỉ số, cho thấy phân phối sai số ổn định và khả năng hạn chế các tác động ngoại lệ. Đặc biệt, RMSE của \texttt{error\_rate}: $0{,}0616$, thấp hơn XGBoost ($0{,}0952$) và Naive-96 ($0{,}1017$).
+\end{itemize}
+\vspace{0.12em}
+\textbf{Kết luận:} Ở horizon $h=8$, cả XGBoost và iTransformer đều thể hiện hiệu quả cạnh tranh theo từng chỉ số. Việc lựa chọn mô hình và chỉ số đánh giá cần dựa trên yêu cầu và đặc thù ứng dụng thực tế.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Ablation: Univariate vs Multivariate}
+\footnotesize
+\textbf{Mục tiêu:} Liệu iTransformer đa biến (\textit{cross-learning}) có luôn giúp dự báo tốt hơn?
+
+\vspace{0.2em}
+\begin{center}
+\begingroup
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.07}
+\resizebox{0.75\linewidth}{!}{
+\begin{tabular}{lccc}
+\hline
+\textbf{Target} & \textbf{Multi MAE} & \textbf{Univ MAE} & \textbf{$\Delta$ (\%)} \\
+\hline
+\texttt{error\_rate} & 0.0327 & 0.0340 & \alert{-3.96} \\
+\texttt{total\_requests} & 2176.13 & 2222.80 & \alert{-2.10} \\
+\texttt{total\_bytes\_mb} & 14.41 & 13.35 & \alert{+7.91} \\
+\hline
+\end{tabular}}
+\endgroup
+\end{center}
+\vspace{0.1em}
+\begin{itemize}
+    \item \textbf{Chỉ số so sánh (MAE):}
+    \begin{itemize}
+        \item \texttt{error\_rate}: dự báo đa biến tốt hơn \alert{3.96\%}.
+        \item \texttt{total\_requests}: dự báo đa biến tốt hơn \alert{2.10\%}.
+        \item \texttt{total\_bytes\_mb}: đơn biến vượt trội hơn \alert{7.91\%}.
+    \end{itemize}
+    \item \textbf{Phân tích:} Học chéo giữa chuỗi mang lại lợi ích rõ rệt cho các chỉ số tải và lỗi, trong khi đối với chỉ số băng thông (\texttt{total\_bytes\_mb}) – vốn có tương quan chéo yếu hơn – mô hình đơn biến vẫn ổn định hơn.
+    \item \textbf{Khuyến nghị triển khai:} Sử dụng mô hình multivariate cho các chỉ số liên quan đến lưu lượng và lỗi; ưu tiên univariate cho chỉ số băng thông để tối ưu độ chính xác.
+\end{itemize}
+\end{frame}

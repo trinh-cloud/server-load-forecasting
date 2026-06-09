@@ -1,0 +1,70 @@
+\documentclass[aspectratio=169]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+\definecolor{MainBlue}{RGB}{38,84,124}
+\definecolor{DarkBlue}{RGB}{23,58,91}
+\definecolor{LightBlueBg}{RGB}{241,247,253}
+
+% Theme xanh tinh chỉnh: dịu mắt, tương phản tốt
+\setbeamercolor{palette primary}{bg=MainBlue, fg=white}
+\setbeamercolor{palette secondary}{bg=DarkBlue, fg=white}
+\setbeamercolor{palette tertiary}{bg=MainBlue, fg=white}
+\setbeamercolor{palette quaternary}{bg=DarkBlue, fg=white}
+\setbeamercolor{structure}{fg=MainBlue}
+\setbeamercolor{frametitle}{bg=DarkBlue, fg=white}
+\setbeamercolor{title}{fg=DarkBlue}
+\setbeamercolor{titlelike}{bg=LightBlueBg, fg=DarkBlue}
+\setbeamercolor{subtitle}{fg=DarkBlue}
+\setbeamercolor{author}{fg=black}
+\setbeamercolor{institute}{fg=black}
+\setbeamercolor{date}{fg=black}
+\setbeamercolor{alerted text}{fg=MainBlue}
+\setbeamercolor{item projected}{bg=MainBlue, fg=white}
+\setbeamercolor{author in head/foot}{bg=DarkBlue, fg=white}
+\setbeamerfont{title}{series=\bfseries}
+
+% Chân trang gọn: chỉ Nhóm 01 + số slide (bỏ author/title/institute/date mặc định của Madrid)
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1ex,sep=0pt]{author in head/foot}%
+      \usebeamerfont{author in head/foot}%
+      \hspace*{1.2em}Nhóm 01\hfill%
+      \insertframenumber\,/\,\inserttotalframenumber\hspace*{1.2em}%
+    \end{beamercolorbox}%
+  }%
+}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+% Hình minh họa: chỉ dùng thư mục data/figures (đặt file .png cùng tên như trong slide)
+\graphicspath{{data/figures/}}
+
+\input{final_tables.tex}
+
+\title{Web Server Load Forecasting using Inverted Transformer for Proactive Autoscaling}
+\subtitle{Môn học: Deep Learning}
+\author{Nhóm sinh viên 01:\\Trần Đức Trình (B22DCKH122)\\Nguyễn Ngọc Quang (B22DCKH092)}
+\institute{GVHD: TS. Nguyễn Xuân Đức}
+\date{2026}
+
+\begin{document}
+
+\input{slides/10_intro.tex}
+\input{slides/20_data.tex}
+\input{slides/30_models.tex}
+\input{slides/31_itransformer.tex}
+\input{slides/40_results.tex}
+\input{slides/50_error.tex}
+\input{slides/60_close.tex}
+
+\end{document}

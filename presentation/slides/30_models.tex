@@ -1,0 +1,53 @@
+% Baseline + bảng h=1; iTransformer xem slides/31_itransformer.tex
+\begin{frame}[t]{Baseline: Naive-1, Naive-96, XGBoost}
+\small
+\vspace{-0.06cm}
+\begin{itemize}\itemsep3pt
+    \item \textbf{Naive-1} (persistent): dự báo một bước bằng quan sát ngay trước đó,
+    \quad $\hat{y}_{t+1}=y_t$.
+    \item \textbf{Naive-96} (seasonal naive, chu kỳ ngày): $\omega{=}96$ bước (15 phút $\Rightarrow$ 1 ngày),
+    \quad $\hat{y}_{t+h}=y_{t+h-\omega}$ (lặp đúng mốc cùng giờ ngày trước).
+    \item \textbf{XGBoost} (gradient boosted trees): $\displaystyle \hat{y}_i=\sum_{k=1}^{K} f_k(\mathbf{x}_i)$;
+    hàm mục tiêu dạng $\displaystyle \sum_i \ell(y_i,\hat{y}_i)+\sum_k \Omega(f_k)$ ($\ell$: loss, $\Omega$: phạt độ phức tạp cây).
+    \item \textbf{Tiếp cận truyền thống:} XGBoost \alert{không hỗ trợ trực tiếp dự báo đa biến} (multi-output), nên cần huấn luyện \alert{15 mô hình độc lập} (5 nhóm $\times$ 3 chỉ số), còn gọi là \textit{local model}.
+\end{itemize}
+\vspace{0.45em}
+\textbf{Phương pháp áp dụng trong nghiên cứu:}
+\begin{itemize}
+    \item \alert{Global-per-target, cross-learning:} huấn luyện một mô hình chung cho nhiều chuỗi cùng loại mục tiêu, cho phép các nhóm dữ liệu nhỏ tận dụng được quy luật học từ những nhóm có tín hiệu mạnh hơn, từ đó \alert{giảm overfitting} ở các chuỗi thưa dữ liệu.
+    \item \textbf{Tham khảo phương pháp:} dựa trên ý tưởng global model từ cuộc thi \textbf{M5} (Makridakis/Kaggle).
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Kết quả Baseline, h=1}
+\begin{columns}[T]
+\begin{column}{0.45\textwidth}
+\vspace{-0.12cm}
+\begin{center}
+{\tiny\textit{Bảng: Naive-1 / Naive-96 / XGBoost tại $h=1$.}\\[0.18em]
+\begingroup
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\TableBaselineHOne}%
+\endgroup
+}%
+\end{center}
+\end{column}
+\begin{column}{0.53\textwidth}
+\vspace{-0.08cm}
+\footnotesize
+\textbf{Ý nghĩa các chỉ số đánh giá:}
+\begin{itemize}\itemsep2pt
+    \item \textbf{MAE} (\textit{Mean Absolute Error}): Giá trị trung bình độ lệch tuyệt đối giữa dự báo và thực tế; càng nhỏ, mô hình càng chính xác.
+    \item \textbf{RMSE} (\textit{Root Mean Squared Error}): Căn bậc hai trung bình bình phương sai số; đề cao phạt cho các sai số lớn (outlier).
+\end{itemize}
+\alert{Chỉ số càng nhỏ càng tốt.}
+\end{column}
+\end{columns}
+\vspace{0.2em}
+
+\footnotesize
+\begin{itemize}\itemsep2pt
+    \item \alert{Naive-1} đạt kết quả rất tốt với các chỉ số \texttt{total\_requests} (số lượng request) và \texttt{total\_bytes\_mb} (lưu lượng truyền). Ở chỉ số \texttt{error\_rate} (tỷ lệ lỗi), XGBoost nổi bật hơn hẳn so với Naive-96.
+\end{itemize}
+\end{frame}

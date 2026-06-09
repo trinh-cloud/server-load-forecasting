@@ -1,0 +1,39 @@
+% Bìa, đặt vấn đề, động lực
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Đặt vấn đề \& Phạm vi nghiên cứu}
+\small
+\textbf{Bài toán thực tế:} 
+Khi vận hành web hoặc cloud server, việc phân bổ tài nguyên (CPU, RAM, ...) cần được điều chỉnh linh hoạt dựa trên lưu lượng truy cập thực tế, thay vì cố định một mức tài nguyên cao để phòng ngừa.
+
+\vspace{0.35em}
+\begin{itemize}
+    \item \textbf{Phương pháp truyền thống (reactive autoscaling):} Tài nguyên chỉ được mở rộng khi hệ thống \alert{đã} có dấu hiệu quá tải hoặc chậm trễ, có nguy cơ gây trễ phục vụ hoặc thiếu hụt tài nguyên ngắn hạn.
+    \item \textbf{Cách tiếp cận dựa trên dự báo:} Xây dựng mô hình dự báo \alert{ngắn hạn} (ví dụ: số lượng request, tỉ lệ lỗi, dung lượng truyền) theo thời gian thực, giúp \alert{chủ động} mở rộng tài nguyên trước các đợt tăng tải bất thường.
+\end{itemize}
+
+\vspace{0.45em}
+\textbf{Phạm vi nghiên cứu:}
+\begin{itemize}
+    \item Phân tích log thực tế từ hệ thống web server, lựa chọn \textbf{5 nhóm endpoint} có lưu lượng lớn nhất.
+    \item Dự báo cho từng nhóm endpoint với \textbf{3 chỉ số chính}: tổng số request (\texttt{total\_requests}), tổng dung lượng truyền (\texttt{total\_bytes\_mb}), và tỉ lệ lỗi (\texttt{error\_rate}).
+\end{itemize}
+\end{frame}
+
+
+
+\begin{frame}{Thách thức kỹ thuật}
+\small
+\begin{itemize}
+    \item \textbf{Biến động lưu lượng:} Hệ thống có thể xuất hiện các đợt spike hoặc burst (tăng vọt requests/dung lượng) khó dự đoán.
+    \item \textbf{Tác động chéo giữa nhiều thành phần:} Các nhóm API, backend, dịch vụ hình ảnh,... tác động qua lại, làm cho các chỉ số như lỗi và tải thay đổi đồng thời.
+\end{itemize}
+\vspace{0.5em}
+\textbf{Các thách thức chính:}
+\begin{itemize}
+    \item Dự báo sớm và \alert{phát hiện kịp thời các spike}, đảm bảo autoscaling vận hành hiệu quả, tránh chậm trễ hoặc thừa tài nguyên.
+    \item Xây dựng mô hình dự báo đa biến cho phép nắm bắt đầy đủ các quan hệ giữa các nguồn tải, hạn chế bỏ sót tương quan hoặc bị ảnh hưởng bởi nhiễu.
+\end{itemize}
+\end{frame}

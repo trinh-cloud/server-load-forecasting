@@ -1,0 +1,62 @@
+\newcommand{\TableBaselineHOne}{%
+\begin{tabular}{l l r r}
+\toprule
+Mô hình & Chỉ số & MAE & RMSE \\
+\midrule
+Naive-1   & error\_rate      & 0.0262 & 0.0615 \\
+XGBoost   & error\_rate      & 0.0323 & 0.0949 \\
+Naive-96  & error\_rate      & 0.0369 & 0.1110 \\
+Naive-1   & total\_bytes\_mb & 4.2860 & 10.4954 \\
+XGBoost   & total\_bytes\_mb & 9.1251 & 20.5572 \\
+Naive-96  & total\_bytes\_mb & 13.7789 & 30.2932 \\
+Naive-1   & total\_requests  & 516.7132 & 1169.7050 \\
+XGBoost   & total\_requests  & 1346.6001 & 3069.7076 \\
+Naive-96  & total\_requests  & 2180.7170 & 4352.2467 \\
+\bottomrule
+\end{tabular}%
+}
+
+\newcommand{\TableHEightSelected}{%
+\begin{tabular}{l l r r}
+\toprule
+Mô hình & Chỉ số & MAE & RMSE \\
+\midrule
+XGBoost & error\_rate & 0.0322 & 0.0952 \\
+iTransformer & error\_rate & 0.0327 & 0.0616 \\
+Naive-96 & error\_rate & 0.0353 & 0.1017 \\
+XGBoost & total\_bytes\_mb & 11.7994 & 26.4307 \\
+iTransformer & total\_bytes\_mb & 14.4086 & 17.6396 \\
+Naive-96 & total\_bytes\_mb & 14.4748 & 31.5633 \\
+XGBoost & total\_requests & 1811.9913 & 3738.0432 \\
+iTransformer & total\_requests & 2176.1259 & 2346.7925 \\
+Naive-96 & total\_requests & 2357.2853 & 4599.8537 \\
+\bottomrule
+\end{tabular}%
+}
+
+\newcommand{\TableChampionPerTarget}{%
+\begin{tabular}{l l r}
+\toprule
+Chỉ số & Mô hình & MAE \\
+\midrule
+error\_rate & TimesFM-200M-ZS & 0.0309 \\
+total\_bytes\_mb & Naive-1 & 8.3204 \\
+total\_requests & Naive-1 & 975.3429 \\
+\bottomrule
+\end{tabular}%
+}
+
+\newcommand{\TableITMultUnivHEight}{%
+\begin{tabular}{l l r r}
+\toprule
+Mô hình & Chỉ số & MAE & RMSE \\
+\midrule
+iTransformer-Multivariate & error\_rate & 0.0327 & 0.0616 \\
+iTransformer-Bivariate    & error\_rate & 0.0337 & 0.0624 \\
+iTransformer-Univariate   & error\_rate & 0.0340 & 0.0626 \\
+iTransformer-Multivariate & total\_requests & 2176.1259 & 2346.7925 \\
+iTransformer-Univariate   & total\_requests & 2222.7959 & 2359.0335 \\
+iTransformer-Bivariate    & total\_requests & 2361.5486 & 2556.6398 \\
+\bottomrule
+\end{tabular}%
+}

@@ -1,0 +1,67 @@
+% Slide 1: Giới thiệu tổng quan & so sánh với Transformer, nguồn gốc paper
+
+\begin{frame}{iTransformer: Inverted Transformers for Time Series (ICLR 2024)}
+\small
+\vspace{-0.13cm}
+\begin{itemize}\itemsep2.2pt
+    \item \textbf{iTransformer} (\textit{Liu et al., ICLR 2024}): là mô hình được đề xuất và đánh giá là hiệu quả trong bài toán dự báo chuỗi thời gian đa biến.
+    
+    \item \textbf{Cốt lõi: Attention (Scaled Dot-Product)}\\[-0.7em]
+    \begin{equation*}
+    \mathrm{Att}(Q,K,V) = \mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V
+    \end{equation*}
+    {\footnotesize
+    $Q$ (Query), $K$ (Key), $V$ (Value): ma trận kích thước $[\text{\#token} \times d_k]$.\\
+    $QK^\top$: đo tương quan giữa các token; softmax chuẩn hóa thành trọng số.}
+    
+    \item \textbf{Khác biệt về token:}
+    \begin{itemize}\itemsep1pt
+        \item \textbf{Transformer chuẩn:} token = mỗi \textit{bước thời gian} ($L$),\\
+        $\rightarrow$ attention $\in\mathbb{R}^{L\times L}$ (học tương quan theo thời gian).
+        \item \textbf{iTransformer:} token = mỗi \textit{biến/target} ($N$),\\
+        $\rightarrow$ attention $\in\mathbb{R}^{N\times N}$ (học tương quan giữa các biến).
+    \end{itemize}
+
+    \item \textbf{Ý nghĩa:}\\
+    \begin{itemize}\itemsep0.4em
+        \item Phù hợp bài toán nhiều biến có liên hệ chéo (vd. các endpoint).
+        \item Chi phí attention giảm đáng kể khi $N \ll L$ (số biến < số bước).
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+% Slide 2: Tổng quan kiến trúc iTransformer (so sánh rõ hơn + sơ đồ khối)
+
+\begin{frame}{Tổng quan kiến trúc iTransformer}
+\vspace{-0.05cm}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.98\linewidth]{data/figures/overal_structure_of_iTransformer.png}
+    \caption{\footnotesize Trích hình từ paper gốc (Liu et al., 2024)}
+\end{figure}
+\end{frame}
+
+% Slide 3: Triển khai thực tế với NeuralForecast (h=8, tổng hợp chuyên nghiệp)
+
+\begin{frame}[t]{Triển khai iTransformer với NeuralForecast}
+\small
+\vspace{-0.12cm}
+\begin{itemize}\itemsep1pt
+    \item \textbf{Dữ liệu}: \texttt{long\_df} (\texttt{unique\_id}, \texttt{ds}, \texttt{y}), UTC; tổng 15 chuỗi.
+    \item \textbf{Chia thời gian}: tách \texttt{train/val/test} theo mốc thời gian (75/15/10).
+    \item \textbf{Thiết lập dự báo}: \texttt{freq="15min"}, \texttt{input\_size=192} (48 giờ), \texttt{h=8} (2 giờ, dự báo đa bước để cảnh báo sớm/cấp phát tài nguyên).
+    \item \textbf{Cấu hình iTransformer (multivariate)}:
+    \begin{itemize}\itemsep1pt
+        \item \texttt{n\_series=15}, \texttt{hidden\_size=256}, \texttt{n\_heads=8}, \texttt{scaler\_type="standard"}
+        \item \textbf{Loss huấn luyện}: Dùng hàm loss mặc định của NeuralForecast là \texttt{MAE (mean absolute error)}.
+        \item \textbf{Công thức MAE} (NeuralForecast): cửa sổ horizon $H{=}h$,
+        \vspace{-0.25cm}
+        {\footnotesize\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}
+        \[
+          \mathrm{MAE}(\mathbf{y},\hat{\mathbf{y}})=\frac{1}{H}\sum_{\tau=t+1}^{t+H}\bigl|y_{\tau}-\hat{y}_{\tau}\bigr|.
+        \]}
+        \item \texttt{learning\_rate=1e-4}, \texttt{batch\_size=256}, AMP \texttt{precision="16-mixed"} (GPU)
+        \item \textbf{Train + forecast}: \texttt{cross\_validation(step\_size=1, refit=False, use\_init\_models=True)}, \texttt{max\_steps=1600}, validate mỗi 50 step, early stop sau 200 step.
+    \end{itemize}
+\end{itemize}
+\end{frame}

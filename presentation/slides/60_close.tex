@@ -1,0 +1,27 @@
+% Hướng triển khai thực tế
+\begin{frame}{Hướng triển khai mô hình vào thực tế}
+\small
+\begin{itemize}
+    \item \textbf{Xây dựng endpoint dự báo autoscaling} (ví dụ: \texttt{/predict/autoscaling}) với thiết kế input/output rõ ràng, tuân thủ tiêu chuẩn pipeline hiện có.
+    \item \textbf{Đóng gói mô hình bằng Docker}, giúp tích hợp thuận tiện vào hệ thống thực tế và đảm bảo nhất quán môi trường triển khai.
+    \item \textbf{Tham chiếu thành phần triển khai} như \texttt{main.py}, \texttt{Dockerfile} và các script vận hành pipeline liên quan.
+    \item \textbf{Thử nghiệm kiểm chứng:} Đánh giá kết quả mô hình với chuỗi lịch sử đầu vào 192 bước và dự báo 8 bước kế tiếp, phù hợp với yêu cầu hợp đồng tích hợp.
+    \item \textbf{Triển khai cơ chế dự phòng:} Thực hiện thử Deep Learning $\rightarrow$ baseline truyền thống $\rightarrow$ chế độ giả lập (khi thiếu dữ liệu hoặc mô hình chưa sẵn sàng) nhằm đảm bảo tính liên tục hệ thống.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Tổng kết và Định hướng phát triển}
+\small
+\textbf{Hạn chế nghiên cứu:}
+\begin{itemize}
+    \item Dữ liệu khảo sát hiện mới chỉ giới hạn ở một nguồn log thuộc lĩnh vực thương mại điện tử, nên chưa đại diện cho đa dạng kịch bản autoscaling thực tế.
+    \item Kết quả phân tích cho thấy mô hình đa biến không nhất thiết luôn vượt trội so với đơn biến ở mọi chỉ số, gợi mở tiềm năng khai thác các kiến trúc lai.
+\end{itemize}
+\vspace{0.25em}
+\textbf{Định hướng nghiên cứu tiếp theo:}
+\begin{itemize}
+    \item Tìm kiếm và khai thác thêm các bộ dữ liệu khác để mở rộng \alert{benchmark} và đa dạng hóa thước đo vận hành.
+    \item Nghiên cứu các kiến trúc lai linh hoạt kết hợp các phương pháp truyền thống và hiện đại.
+    \item Đánh giá thử nghiệm các mô hình TSFM pretrained như TimeGPT, TimesNet và các phương pháp tương tự.
+\end{itemize}
+\end{frame}

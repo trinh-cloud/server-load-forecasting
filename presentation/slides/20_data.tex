@@ -1,0 +1,86 @@
+% Dataset, Pipeline, EDA
+\begin{frame}[fragile]{Dataset}
+    \footnotesize
+    \textbf{Nguồn dữ liệu:} \alert{Zanbil.ir Web Server Access Logs} \\
+    Thu thập từ \href{https://www.kaggle.com/datasets/eliasdabbas/web-server-access-logs}{Kaggle (eliasdabbas/web-server-access-logs)}
+    \begin{itemize}
+        \item Log truy cập thực tế của một website thương mại điện tử, tổng cộng \textbf{$10{,}365{,}152$} dòng.
+    \end{itemize}
+    \vspace{0.15em}
+    \textbf{Ví dụ một dòng log:}
+    \begin{verbatim}
+10.10.10.10 - - [18/Apr/2026:10:00:00 +0000] "GET /api/v1/users HTTP/1.1"
+200 1234 "https://www.zanbil.ir/" "Mozilla/5.0 (...)"
+    \end{verbatim}
+    \vspace{0.15em}
+    \textbf{Các trường rút trích:} \texttt{timestamp}, \texttt{method}, \texttt{path}, \texttt{status}, \texttt{bytes}, \texttt{user\_agent}
+    \vspace{0.35em}
+\end{frame}
+
+\begin{frame}{Data Pipeline}
+    \footnotesize
+    \begin{enumerate}
+        \item \textbf{Nhóm endpoint:} Chuẩn hóa và nhóm các đường dẫn log theo chức năng (như \texttt{API}, \texttt{Media}, ...), giúp phân tích sâu sát từng loại nghiệp vụ.
+        
+        \item \textbf{Chuẩn hóa thời gian:} Tổng hợp log thành chuỗi thời gian đều 15 phút, đáp ứng yêu cầu cho các mô hình dự báo hiện đại.
+        
+        \item \textbf{Tạo mẫu dự báo:} Áp dụng \textit{sliding window}: mỗi mẫu gồm $192$ bước quá khứ (2 ngày) dự báo cho $8$ bước tiếp theo (2 giờ), phù hợp vận hành thực tế.
+        
+        \item \textbf{Chia dữ liệu:} Chia theo thời gian thành Train/Validation/Test với tỉ lệ \textbf{70\% / 15\% / 15\%}, đảm bảo đánh giá khách quan, không rò rỉ dữ liệu.
+    \end{enumerate}
+    \vspace{0.6em}
+    \textbf{Đầu ra dự báo:} Tại mỗi bước trong chuỗi dự báo, mô hình cần ước lượng đồng thời các chỉ số: số lượng request, tổng lưu lượng truyền (bytes), và tỷ lệ lỗi. Đây là những chỉ số then chốt phản ánh trực tiếp tình trạng tải cũng như chất lượng phục vụ của hệ thống web.
+\end{frame}
+
+% --- Làm sạch và Phân loại ---
+
+\begin{frame}{EDA: Traffic analysis}
+    \footnotesize
+    \begin{columns}[T]
+        \begin{column}{0.54\textwidth}
+            \textbf{Nhận xét dữ liệu:}
+            \begin{itemize}
+                \item Dữ liệu log thô bao gồm cả truy cập từ bot/lập trình và các tệp tĩnh, điều này khiến phân tích dễ bị sai lệch so với hành vi thực của người dùng cuối.
+            \end{itemize}
+            \vspace{0.3em}
+            \begin{itemize}
+                \item \textbf{Loại bỏ bot:} Khoảng 10\% traffic xác định là bot (dựa vào User-Agent, tần suất truy cập); những truy cập này gây nhiễu, không phản ánh hành vi người dùng thực.\\
+                {\footnotesize$\rightarrow$ Chỉ giữ lại dữ liệu người dùng thực để phân tích đáng tin cậy.}
+                
+                \item \textbf{Loại tệp tĩnh:} Nhiều request tới file tĩnh (.css, .js) rất ổn định, không đóng vai trò chính trong biến động tải.\\
+                {\footnotesize$\rightarrow$ Loại để tập trung phân tích group động, đặc biệt nhóm \texttt{image} (xử lý ảnh) vốn có tải biến động cao nhất.}
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{02_top5_total_requests_15T.png}\\[-0.3em]
+            {\scriptsize Biểu đồ tải 5 nhóm API chính}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% --- Chu kỳ và Độ thưa thớt ---
+
+\begin{frame}{EDA: Tính chu kỳ và sparsity}
+    \begin{columns}
+        \begin{column}{0.55\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{02_eda_top5_timeseries_sparsity_acf.png}\\[0.15em]
+            {\small Phân tích ACF và Heatmap Sparsity}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \small
+            \textbf{Đặc trưng chu kỳ:}
+            \begin{itemize}
+                \item \textbf{Tính chu kỳ mạnh:} Các nhóm API như \texttt{m} và \texttt{settings} có hệ số ACF tại lag 96 (24h) đạt $\approx$ \alert{0,90}.
+                \item Điều này cho thấy chuỗi này phù hợp các mô hình học máy truyền thống.
+            \end{itemize}
+            \vspace{0.8em}
+            \textbf{Thách thức dữ liệu:}
+            \begin{itemize}
+                \item \textbf{Độ thưa thớt (Sparsity):} Nhóm \texttt{rapidgrails} có tỷ lệ trống $\sim$40\%, hệ số ACF thấp (0,21).
+                \item \textbf{Kết luận:} Dữ liệu mang tính phân cực cao, đòi hỏi mô hình deep learning có khả năng chống nhiễu tốt.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}

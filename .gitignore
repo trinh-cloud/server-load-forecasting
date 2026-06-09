@@ -1,0 +1,37 @@
+# Local/system
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Local data, reports, models
+data/
+data.zip
+reports/
+models/
+artifacts/
+*.pt
+*.pth
+*.ckpt
+*.joblib
+*.pkl
+
+# LaTeX build outputs in presentation/
+presentation/*.aux
+presentation/*.log
+presentation/*.nav
+presentation/*.out
+presentation/*.snm
+presentation/*.toc
+presentation/*.vrb
+presentation/*.fls
+presentation/*.fdb_latexmk
+presentation/*copy.tex
+presentation/learning/
