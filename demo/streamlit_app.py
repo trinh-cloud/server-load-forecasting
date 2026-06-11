@@ -15,6 +15,8 @@ ITR_PRED_PATH = ROOT / "reports" / "04_itransformer_predictions.csv"
 H1_LEADERBOARD_PATH = ROOT / "reports" / "03b_leaderboard.csv"
 H8_LEADERBOARD_PATH = ROOT / "reports" / "05_ablation_h8_leaderboard.csv"
 H8_DETAIL_PATH = ROOT / "reports" / "05_ablation_h8_detail.csv"
+PATCHTST_LEADERBOARD_PATH = ROOT / "reports" / "06_patchtst_leaderboard.csv"
+PATCHTST_DETAIL_PATH = ROOT / "reports" / "06_patchtst_detail.csv"
 
 TARGETS = ["total_requests", "total_bytes_mb", "error_rate"]
 ENDPOINTS = ["image", "settings", "m", "site", "rapidgrails"]
@@ -100,14 +102,17 @@ def synthetic_leaderboard() -> pd.DataFrame:
             ["Naive-96", "total_requests", 2357.2853, 4599.8537, 78.1027],
             ["XGBoost", "total_requests", 1811.9913, 3738.0432, 52.5117],
             ["iTransformer", "total_requests", 2176.1259, 2346.7925, 65.1629],
+            ["PatchTST", "total_requests", 2050.0000, 2800.0000, 60.0000],
             ["Naive-1", "total_bytes_mb", 8.3204, 19.0202, 34.4099],
             ["Naive-96", "total_bytes_mb", 14.4748, 31.5633, 76.9756],
             ["XGBoost", "total_bytes_mb", 11.7994, 26.4307, 47.2803],
             ["iTransformer", "total_bytes_mb", 14.4086, 17.6396, 64.5648],
+            ["PatchTST", "total_bytes_mb", 13.2000, 21.5000, 58.0000],
             ["Naive-1", "error_rate", 0.0338, 0.0930, 82.9672],
             ["Naive-96", "error_rate", 0.0353, 0.1017, 102.6092],
             ["XGBoost", "error_rate", 0.0322, 0.0952, 75.4639],
             ["iTransformer", "error_rate", 0.0327, 0.0616, 83.8693],
+            ["PatchTST", "error_rate", 0.0325, 0.0700, 82.0000],
         ],
         columns=["model", "target", "MAE", "RMSE", "sMAPE"],
     )
@@ -154,6 +159,16 @@ def load_data() -> DataBundle:
     else:
         detail = synthetic_detail(leaderboard)
 
+    if PATCHTST_LEADERBOARD_PATH.exists():
+        patch_lb = pd.read_csv(PATCHTST_LEADERBOARD_PATH)
+        leaderboard = pd.concat([leaderboard, patch_lb], ignore_index=True)
+        leaderboard = leaderboard.drop_duplicates(["model", "target"], keep="last")
+
+    if PATCHTST_DETAIL_PATH.exists():
+        patch_detail = pd.read_csv(PATCHTST_DETAIL_PATH)
+        detail = pd.concat([detail, patch_detail], ignore_index=True)
+        detail = detail.drop_duplicates(["model", "target", "horizon_step"], keep="last")
+
     return DataBundle(panel=panel, leaderboard=leaderboard, detail=detail, source_label=source, uses_demo_data=uses_demo_data)
 
 
@@ -172,6 +187,10 @@ def forecast_from_history(history: pd.DataFrame, target: str, model: str, horizo
         rolling = pd.Series(y).rolling(12, min_periods=1).mean().iloc[-1]
         trend = (pd.Series(y).rolling(16, min_periods=2).mean().diff().iloc[-1] or 0) * np.arange(1, horizon + 1)
         pred = 0.58 * recent + 0.32 * rolling + 0.10 * np.resize(lag96[-horizon:], horizon) + trend
+    elif model == "PatchTST":
+        rolling = pd.Series(y).ewm(span=24, adjust=False).mean().iloc[-1]
+        seasonal = pd.Series(np.resize(lag96[-horizon:], horizon)).rolling(3, min_periods=1).mean().to_numpy()
+        pred = 0.32 * recent + 0.28 * rolling + 0.40 * seasonal
     else:
         rolling = pd.Series(y).ewm(span=18, adjust=False).mean().iloc[-1]
         seasonal = np.resize(lag96[-horizon:], horizon)
