@@ -15,8 +15,9 @@ venv/
 data/
 data.zip
 reports/
-models/
+/models/
 artifacts/
+lightning_logs/
 *.pt
 *.pth
 *.ckpt

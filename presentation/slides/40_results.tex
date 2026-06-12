@@ -28,6 +28,45 @@
 \end{columns}
 \end{frame}
 
+\begin{frame}[t]{Nhận xét từ demo forecast}
+\footnotesize
+\textbf{Trường hợp minh họa:} \texttt{image} / \texttt{total\_requests}, horizon hiển thị 24 bước.
+
+\vspace{0.25em}
+\begin{columns}[T]
+\begin{column}{0.42\textwidth}
+\begin{center}
+\begingroup
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Model} & \textbf{MAE} & \textbf{RMSE} \\
+\midrule
+XGBoost & \alert{1,812} & 3,738 \\
+iTransformer & 2,176 & \alert{2,347} \\
+Naive-96 & 2,357 & 4,600 \\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{center}
+\vspace{0.2em}
+\scriptsize
+\textbf{Tác động autoscaling:} Naive-96 dự báo peak cao hơn nên đề xuất 5 replicas, trong khi XGBoost/iTransformer đề xuất 3 replicas.
+\end{column}
+
+\begin{column}{0.55\textwidth}
+\begin{itemize}\itemsep2pt
+    \item \textbf{Naive-96 bám hình dạng chu kỳ ngày tốt}: dùng giá trị cùng thời điểm ngày trước nên đường dự báo giữ được nhịp tăng/giảm tự nhiên của traffic.
+    \item \textbf{Nhược điểm}: phương pháp này cũng sao chép nhiễu, spike hoặc các điểm tụt bất thường trong quá khứ, làm forecast dao động mạnh và dễ scale-up quá mức.
+    \item \textbf{So sánh mô hình}: XGBoost đạt MAE thấp nhất nên chính xác hơn theo sai số trung bình; iTransformer có RMSE thấp hơn, cho thấy kiểm soát lỗi lớn tốt hơn.
+\end{itemize}
+\vspace{0.15em}
+\textbf{Kết luận:} Naive-96 là baseline seasonality mạnh và trực quan, nhưng khi ra quyết định autoscaling cần ưu tiên cả metric và độ ổn định của forecast.
+\end{column}
+\end{columns}
+\end{frame}
+
 \begin{frame}{Ablation: Univariate vs Multivariate}
 \footnotesize
 \textbf{Mục tiêu:} Liệu iTransformer đa biến (\textit{cross-learning}) có luôn giúp dự báo tốt hơn?

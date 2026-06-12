@@ -21,13 +21,15 @@ Dự án nghiên cứu và ứng dụng Time-Series Foundation Models cho bài t
 4. Resample theo 15 phút, phân tích sparsity và ACF lag 96.
 5. Tạo lag/rolling/temporal features và split train/val/test theo thời gian.
 6. Benchmark `Naive-1`, `Naive-96`, `XGBoost`, `iTransformer`.
-7. Chạy ablation multi-step `h=8`, error analysis và TimesFM zero-shot comparison.
+7. Thử nghiệm mở rộng `PatchTST` để kiểm tra khả năng học chu kỳ ngày bằng temporal patches.
+8. Chạy ablation multi-step `h=8`, error analysis và TimesFM zero-shot comparison.
 
 ## Kết quả chính
 
 - `Naive-1` vẫn là baseline rất mạnh cho `total_requests` và `total_bytes_mb` theo MAE tuyệt đối ở horizon ngắn.
 - `XGBoost` cạnh tranh tốt ở `error_rate`, đặc biệt trong thiết lập direct multi-output `h=8`.
 - `iTransformer` thể hiện lợi thế ổn định degradation khi horizon tăng, nhất là khi có compute tốt hơn trên H100, nhưng chưa thắng tuyệt đối trên mọi target.
+- `PatchTST` được bổ sung như hướng thử nghiệm mới: kỳ vọng bám seasonality tốt hơn baseline naive nhưng forecast ổn định hơn khi dùng cho autoscaling.
 - TimesFM zero-shot được đánh giá như một nhánh so sánh foundation model không fine-tune.
 
 Chi tiết bảng số được tổng hợp trong slide và các output của notebook. Thư mục `reports/` là artifact local nên không bắt buộc đưa lên GitHub.
@@ -56,6 +58,27 @@ Chi tiết bảng số được tổng hợp trong slide và các output của n
 - `notebooks/05_multi_step_ablation.ipynb`: ablation multi-step `h=8`.
 - `notebooks/05b-univariate-ablation.ipynb`: univariate/bivariate ablation.
 - `notebooks/05c_timesfm_zeroshot_evaluation.ipynb`: TimesFM zero-shot.
+
+## Chạy PatchTST
+
+Sau khi sinh `data/processed/top5_long_15uid.parquet`, chạy:
+
+```bash
+python src/models/tsfm/train_patchtst.py --profile local_safe
+```
+
+Output chính:
+
+- `reports/06_patchtst_leaderboard.csv`
+- `reports/06_patchtst_detail.csv`
+- `reports/06_patchtst_autoscaling_metrics.csv`
+- `reports/06_patchtst_results.md`
+
+Nếu chạy trên GPU mạnh:
+
+```bash
+python src/models/tsfm/train_patchtst.py --profile h100_boosted --accelerator gpu
+```
 
 ## Dữ liệu và GitHub
 
